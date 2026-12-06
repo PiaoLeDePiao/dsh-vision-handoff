@@ -1,0 +1,12 @@
+{
+  "name": "dsh-vision-handoff",
+  "version": "0.6.1",
+  "type": "module",
+  "description": "DSH-Android plugin: deepseek-v4-pro reasons, deepseek-flash sees — on-demand image analysis for text-only models",
+  "main": "index.js",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "scripts": { "test": "node test.mjs" },
+  "keywords": ["dsh", "deepseek-harness", "dsh-plugin", "android", "vision", "multimodal", "deepseek-flash"],
+  "license": "MIT"
+}
