@@ -1,0 +1,18 @@
+# dsh-vision-handoff 安装示例（追加到 DSH 的 cordis.patch.yml）
+# 1. 把 index.js 放到手机上任意目录，例如 ~/vision-handoff/index.js
+# 2. 在 cordis.patch.yml 末尾追加下面这一项
+# 3. 把 apiKey 换成你自己的 DeepSeek API key
+# 4. 重启 DSH，先发一条 "测试" 确认无 400，再发图验证
+- insert:
+    - id: vision-handoff
+      name: 'file:///data/user/0/io.github.jackwener.dsh/files/home/vision-handoff/index.js'
+      config:
+        apiKey: 'sk-your-deepseek-api-key'   # 必填
+        model: 'deepseek-flash'              # 可选：该端点的可用视觉模型名
+        baseUrl: 'https://api.deepseek.com'  # 可选：兼容 OpenAI 协议的端点
+        timeoutMs: 120000                    # 可选
+        maxTokens: 8192                      # 可选：full 档上限；quick 档内部取 min(4096)
+        maxImageBytes: 20971520              # 可选：单图上限 20MB
+        hint: true                           # 可选：是否注入模型使用规则
+        allowThinking: false                 # 可选：默认关推理提速（该端点推理 token 波动大）
+        attachmentRoot: '/data/user/0/io.github.jackwener.dsh/files/dsh-home/attachments/v1/objects'  # 可选：DSH-Android 附件库路径
