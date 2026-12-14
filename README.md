@@ -12,12 +12,12 @@ Pro 负责推理，Flash 负责视觉。
 - `deepseek-v4-pro` 不支持图片输入（图片内容被替换为 `[Unsupported Image]`）
 - 用户上传图片后，DSH 客户端会拦截图片并提示"模型不支持图片"
 
-本插件注册一个 `image_analyze` 工具：由便宜的 Flash 视觉模型读图，输出高密度结构化 JSON，交给纯文本的 Pro 消费。
+本插件注册一个 `vision_handoff` 工具：由便宜的 Flash 视觉模型读图，输出高密度结构化 JSON，交给纯文本的 Pro 消费。
 
 ## 工作方式（零注入、按需）
 
 1. 用户在 Pro 会话里发图 → 客户端拦图，引擎在模型上下文里留下占位文本（含 `attachment sha256:<hex>`，UI 不显示）
-2. 模型判断任务需要图片内容时，调用 `image_analyze(attachment_ref='sha256:<hex>')`
+2. 模型判断任务需要图片内容时，调用 `vision_handoff(attachment_ref='sha256:<hex>')`
 3. 工具按 sha256 定位附件库中的文件（魔数识别格式，不依赖扩展名）→ Flash 视觉分析 → 结构化 JSON
 4. 同图同问命中进程内缓存，零重复计费；不同 query 重读原图，逐步逼近无损
 

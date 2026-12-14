@@ -1,5 +1,5 @@
 // dsh-vision-handoff v6 — DeepSeek Flash 读图 → 文本模型（零注入、按需、快、瘦）
-// 客户端拦图后引擎自动在消息里生成占位文本（UI 不可见），模型需要时调 image_analyze。
+// 客户端拦图后引擎自动在消息里生成占位文本（UI 不可见），模型需要时调 vision_handoff。
 // config: apiKey 必填；baseUrl/model/timeoutMs/maxTokens/maxImageBytes/hint/attachmentRoot/allowThinking 可选。
 import { readFileSync, statSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -145,7 +145,7 @@ function makeAnalyzer(state) {
 
 function makeImageAnalyzeTool(analyzer, cfg) {
   return {
-    name: 'image_analyze',
+    name: 'vision_handoff',
     description: '用 DeepSeek Flash 视觉模型读本机图片（附件或文件路径），输出结构化 JSON（summary/identity/appearance/highlights/ocr；detail=full 另含 layout/full_description），并按 task_context 提取重点。同一张图有细节问题时带 query 再次调用（同图同问命中缓存，零计费）。仅当任务真正需要图片内容时调用。',
     parameters: {
       type: 'object',
@@ -161,7 +161,7 @@ function makeImageAnalyzeTool(analyzer, cfg) {
     },
     output: {
       schema: { type: 'object', properties: { content: { type: 'string' }, isError: { type: 'boolean' } }, required: ['content', 'isError'], additionalProperties: false },
-      render: (_args, value) => [{ type: 'text', text: value.isError ? 'image_analyze 失败：' + value.content.slice(0, 400) : 'image_analyze 完成：' + value.content.slice(0, 500) }],
+      render: (_args, value) => [{ type: 'text', text: value.isError ? 'vision_handoff 失败：' + value.content.slice(0, 400) : 'vision_handoff 完成：' + value.content.slice(0, 500) }],
     },
     async execute(args) {
       const input = args && typeof args === 'object' ? args : {}
@@ -185,9 +185,9 @@ function makeImageAnalyzeTool(analyzer, cfg) {
 }
 
 const HINT_TEXT = [
-  '## Image analysis via image_analyze (vision-handoff)',
+  '## Image analysis via vision_handoff (vision-handoff)',
   'If a user message contains "[image omitted because this model accepts text only; attachment sha256:<hex>]", the user attached an image that you cannot see directly. Do not mention the placeholder to the user.',
-  'Call `image_analyze` only when — and only when — your task actually needs the image content: pass attachment_ref=\'sha256:<hex>\' (the hex from the placeholder) for an uploaded image, or image_path for a local file. When the task does not need the image, skip the call entirely.',
+  'Call `vision_handoff` only when — and only when — your task actually needs the image content: pass attachment_ref=\'sha256:<hex>\' (the hex from the placeholder) for an uploaded image, or image_path for a local file. When the task does not need the image, skip the call entirely.',
   'Summarize the current task into task_context so highlights focus on what matters. For a detail question about the same image, call again with a specific query (same image + query hits the cache, zero cost).',
   'The result is dense structured JSON (summary, identity, appearance, highlights, ocr; detail=\'full\' adds layout and full_description). Consume identity/appearance/highlights first; fall back to ocr and full fields as needed.',
   'Cross-check visual features against common domain conventions (e.g. purple/black checkerboard = missing-texture placeholder in games; flat color blocks may be complete placeholder textures, not compression artifacts) and use web search to verify candidate identifications when confidence is not high.',
